@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+
+{% block title %}Мои задачи{% endblock %}
+{% block page_title %}Мои задачи{% endblock %}
+
+{% block content %}
+<div class="filters-bar">
+    <a href="?status=" class="filter-pill {% if not current_status %}active{% endif %}">Все</a>
+    <a href="?status=todo" class="filter-pill {% if current_status == 'todo' %}active{% endif %}">Новые</a>
+    <a href="?status=in_progress" class="filter-pill {% if current_status == 'in_progress' %}active{% endif %}">В работе</a>
+    <a href="?status=done" class="filter-pill {% if current_status == 'done' %}active{% endif %}">Выполненные</a>
+</div>
+
+{% if tasks %}
+    <div class="task-grid">
+        {% for task in tasks %}
+            <div class="task-card">
+                <div class="task-card-header">
+                    <span class="task-status">{{ task.get_status_display }}</span>
+                </div>
+                <h3 class="task-title"><a href="{% url 'tasks:detail' task.pk %}">{{ task.title }}</a></h3>
+                <p class="task-desc">{{ task.description|truncatechars:80|default:"Без описания" }}</p>
+                <div class="task-card-footer">
+                    <span class="task-date">{{ task.created_at|date:"d.m.Y" }}</span>
+                    <a href="{% url 'tasks:update' task.pk %}" class="edit-link">✎</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}" class="page-btn">←</a>
+            {% else %}
+                <span class="page-btn disabled">←</span>
+            {% endif %}
+            
+            <span class="page-info">Стр. {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}" class="page-btn">→</a>
+            {% else %}
+                <span class="page-btn disabled">→</span>
+            {% endif %}
+        </div>
+    {% endif %}
+
+{% else %}
+    <div class="empty-state">
+        <p>Здесь пока пусто. Создайте свою первую задачу!</p>
+        <a href="{% url 'tasks:create' %}" class="btn btn-primary">Создать задачу</a>
+    </div>
+{% endif %}
+{% endblock %}
